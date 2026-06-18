@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDM Quest - Maya's Adventure</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        cyber: {
+                            pink: '#ff007f',
+                            cyan: '#00f0ff',
+                            yellow: '#ffdf00',
+                            purple: '#8a2be2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #111827, #030712);
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        .text-neon {
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        .border-neon-cyan {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+        .border-neon-pink {
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
+            border-color: rgba(255, 0, 127, 0.4);
+        }
+        .glass {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between">
+
+    <!-- Sound Effects Synthesizer using Web Audio API (Safely Protected) -->
+    <script>
+        let audioCtx = null;
+
+        // Lazily and safely initialize AudioContext on user gesture to avoid security blocks
+        function initAudio() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn("L'API Web Audio est bloquée ou non supportée dans cet environnement de prévisualisation :", e);
+                }
+            }
+        }
+        
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                    osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); // C6
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'victory') {
+                    const notes = [523, 587, 659, 698, 783, 880, 987, 1046];
+                    notes.forEach((freq, idx) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+                        noteOsc.type = 'sine';
+                        noteOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.08));
+                        noteGain.gain.setValueAtTime(0.1, audioCtx.currentTime + (idx * 0.08));
+                        noteGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + (idx * 0.08) + 0.15);
+                        noteOsc.start(audioCtx.currentTime + (idx * 0.08));
+                        noteOsc.stop(audioCtx.currentTime + (idx * 0.08) + 0.2);
+                    });
+                }
+            } catch (e) {
+                console.log("Impossible de jouer le son : Contexte bloqué ou restreint.");
+            }
+        }
+    </script>
+
+    <!-- Header / Navbar -->
+    <header class="glass py-4 px-6 border-b border-gray-800 flex justify-between items-center shrink-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-brand-500 to-cyber-pink p-2.5 rounded-xl shadow-lg animate-pulse">
+                <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-black font-display tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyber-cyan bg-clip-text text-transparent">EDM QUEST</h1>
+                <p class="text-xs text-indigo-300 font-semibold">Examen 2026 • Mode Expert</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- User Profile Widget -->
+            <div id="userWidget" class="hidden md:flex items-center gap-2 bg-gray-900/80 px-3 py-1.5 rounded-full border border-gray-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span>
+                <span id="navUsername" class="text-xs font-bold text-gray-200">Maya 🚀</span>
+                <span class="text-xs bg-brand-600 text-white font-bold px-2 py-0.5 rounded-full" id="globalPoints">0 XP</span>
+            </div>
+            <!-- Audio Button -->
+            <button onclick="playSound('click')" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 p-2 rounded-lg transition-all">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="grow flex flex-col items-center justify-center p-4 md:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- STEP 1: WELCOME SCREEN / PROFILE SELECTOR -->
+        <section id="screenWelcome" class="w-full max-w-2xl glass p-8 rounded-3xl text-center border border-gray-800 shadow-2xl transition-all duration-500 relative overflow-hidden">
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-cyber-pink/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-cyber-cyan/20 rounded-full blur-3xl"></div>
+            
+            <span class="bg-gray-800/80 text-cyber-cyan font-bold text-xs px-4 py-1.5 rounded-full border border-cyber-cyan/30 tracking-widest uppercase">Édition Spéciale Maya 13 ans</span>
+            
+            <h2 class="text-4xl md:text-5xl font-black font-display mt-6 mb-4 tracking-tight leading-tight">
+                Prête à relever le défi <br><span class="bg-gradient-to-r from-brand-500 via-cyber-pink to-cyber-cyan bg-clip-text text-transparent">EDM 2026</span> ?
+            </h2>
+            <p class="text-gray-400 text-sm md:text-base max-w-lg mx-auto mb-8">
+                Parcours l'univers de l'Étude du Milieu avec un simulateur dynamique pour réviser et valider tes connaissances. Prépare-toi à devenir une exploratrice d'élite !
+            </p>
+
+            <!-- Custom Setup Form -->
+            <div class="bg-gray-900/50 p-6 rounded-2xl border border-gray-800 max-w-md mx-auto mb-8 text-left">
+                <label class="block text-xs font-bold text-indigo-300 uppercase tracking-wider mb-2">Quel est ton pseudo d'exploratrice ?</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">@</span>
+                    <input type="text" id="usernameInput" value="Maya" class="w-full bg-gray-950 border border-gray-800 focus:border-brand-500 rounded-xl py-3 pl-9 pr-4 text-white font-bold outline-none transition-all" placeholder="Écris ton nom ici">
+                </div>
+                
+                <div class="mt-4">
+                    <label class="block text-xs font-bold text-indigo-300 uppercase tracking-wider mb-2">Choisis ton compagnon de quête :</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="selectCompanion('compass')" id="compCompass" class="companion-btn border-2 border-brand-500 bg-brand-500/10 p-3 rounded-xl text-center transition-all hover:scale-105">
+                            <span class="text-3xl block">🧭</span>
+                            <span class="text-[10px] font-bold block mt-1">Boussoline</span>
+                        </button>
+                        <button onclick="selectCompanion('owl')" id="compOwl" class="companion-btn border border-gray-800 bg-gray-950 p-3 rounded-xl text-center transition-all hover:scale-105">
+                            <span class="text-3xl block">🦉</span>
+                            <span class="text-[10px] font-bold block mt-1">Athena</span>
+                        </button>
+                        <button onclick="selectCompanion('robot')" id="compRobot" class="companion-btn border border-gray-800 bg-gray-950 p-3 rounded-xl text-center transition-all hover:scale-105">
+                            <span class="text-3xl block">🤖</span>
+                            <span class="text-[10px] font-bold block mt-1">EDM-Bot</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startAdventure()" class="w-full max-w-sm bg-gradient-to-r from-brand-600 to-cyber-purple hover:from-brand-500 hover:to-cyber-pink text-white font-black py-4 px-8 rounded-2xl shadow-xl hover:shadow-brand-500/20 transition-all text-lg tracking-wide hover:-translate-y-1">
+                LANCER LA MISSION <i class="fa-solid fa-rocket ml-2"></i>
+            </button>
+        </section>
+
+        <!-- STEP 2: DASHBOARD (LEVEL SELECTOR) -->
+        <section id="screenDashboard" class="hidden w-full max-w-5xl transition-all duration-500">
+            <!-- Header on Dashboard -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 bg-gray-900/40 p-6 rounded-2xl border border-gray-800">
+                <div class="flex items-center gap-4">
+                    <div class="text-4xl" id="companionAvatar">🧭</div>
+                    <div>
+                        <h3 class="text-2xl font-bold font-display text-white">Salut <span id="dashUsername" class="text-cyber-pink">Maya</span> !</h3>
+                        <p class="text-xs text-gray-400">Ton compagnon <span id="dashCompanion" class="font-semibold text-brand-400">Boussoline</span> est prêt à t'épauler.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-center">
+                        <span class="text-xs text-gray-500 uppercase block font-bold">Score Total</span>
+                        <span id="scoreText" class="text-2xl font-black text-neon text-cyber-cyan">0 XP</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-xs text-gray-500 uppercase block font-bold">Badges Débloqués</span>
+                        <div class="flex gap-1 mt-1 justify-center" id="badgeContainer">
+                            <span class="text-gray-600 text-lg opacity-40">🏆</span>
+                            <span class="text-gray-600 text-lg opacity-40">🏆</span>
+                            <span class="text-gray-600 text-lg opacity-40">🏆</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories / Level Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Zone 1 -->
+                <div class="glass p-6 rounded-2xl border border-gray-800 relative hover:border-brand-500/50 transition-all hover:scale-[1.02] flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-2xl mb-4 text-indigo-400 group-hover:scale-110 transition-all">
+                            🧭
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2 font-display">La Boussole Perdue</h4>
+                        <p class="text-xs text-gray-400 mb-4 leading-relaxed">Maîtrise les points cardinaux et intercardinaux de la rose des vents. Pratique indispensable pour ne jamais se perdre en EDM !</p>
+                    </div>
+                    <button onclick="launchZone(1)" class="w-full py-2.5 bg-indigo-600/30 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold transition-all border border-indigo-500/30">
+                        Commencer <i class="fa-solid fa-circle-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Zone 2 -->
+                <div class="glass p-6 rounded-2xl border border-gray-800 relative hover:border-cyber-pink/50 transition-all hover:scale-[1.02] flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-cyber-pink/10 border border-cyber-pink/20 flex items-center justify-center text-2xl mb-4 text-cyber-pink group-hover:scale-110 transition-all">
+                            🔍
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2 font-display">Détective de Docs</h4>
+                        <p class="text-xs text-gray-400 mb-4 leading-relaxed">Trouve la nature des documents, identifie l'auteur, la date et la grande différence entre trace du passé et travail postérieur.</p>
+                    </div>
+                    <button onclick="launchZone(2)" class="w-full py-2.5 bg-cyber-pink/30 hover:bg-cyber-pink text-white rounded-xl text-xs font-bold transition-all border border-cyber-pink/30">
+                        Commencer <i class="fa-solid fa-circle-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Zone 3 -->
+                <div class="glass p-6 rounded-2xl border border-gray-800 relative hover:border-cyber-cyan/50 transition-all hover:scale-[1.02] flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-cyber-cyan/10 border border-cyber-cyan/20 flex items-center justify-center text-2xl mb-4 text-cyber-cyan group-hover:scale-110 transition-all">
+                            🏙️
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2 font-display">L'Architecte de la Ville</h4>
+                        <p class="text-xs text-gray-400 mb-4 leading-relaxed">Maisons néoclassiques, bel-étage, gabarits, voiries et fonctions. Devient incollable sur l'analyse de nos paysages urbains !</p>
+                    </div>
+                    <button onclick="launchZone(3)" class="w-full py-2.5 bg-cyber-cyan/30 hover:bg-cyber-cyan text-white rounded-xl text-xs font-bold transition-all border border-cyber-cyan/30">
+                        Commencer <i class="fa-solid fa-circle-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Zone 4 -->
+                <div class="glass p-6 rounded-2xl border border-gray-800 relative hover:border-cyber-yellow/50 transition-all hover:scale-[1.02] flex flex-col justify-between group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-cyber-yellow/10 border border-cyber-yellow/20 flex items-center justify-center text-2xl mb-4 text-cyber-yellow group-hover:scale-110 transition-all">
+                            📊
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2 font-display">Décrypteuse Secrète</h4>
+                        <p class="text-xs text-gray-400 mb-4 leading-relaxed">Décode les graphiques de population, calcule les superficies des forêts et d'autres terrains, analyse les données statistiques.</p>
+                    </div>
+                    <button onclick="launchZone(4)" class="w-full py-2.5 bg-cyber-yellow/30 hover:bg-cyber-yellow text-black rounded-xl text-xs font-black transition-all border border-cyber-yellow/30">
+                        Commencer <i class="fa-solid fa-circle-play ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ultimate Mega Challenge Banner -->
+            <div class="bg-gradient-to-r from-brand-900/60 via-purple-900/50 to-pink-900/40 border-2 border-brand-500/50 p-8 rounded-3xl text-center relative overflow-hidden shadow-2xl">
+                <div class="absolute -top-12 -left-12 w-32 h-32 bg-cyber-purple/30 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-cyber-pink/30 rounded-full blur-2xl"></div>
+                
+                <span class="bg-brand-500/20 text-brand-300 font-bold text-[10px] px-3 py-1 rounded-full border border-brand-500/30 uppercase tracking-widest">Le test ultime</span>
+                <h3 class="text-2xl md:text-3xl font-black font-display mt-3 text-white">Le Grand Défi EDM (Simulateur d'Examen)</h3>
+                <p class="text-sm text-gray-300 max-w-xl mx-auto mt-2 mb-6">
+                    Mélange toutes les matières dans un parcours chronométré de 10 questions. Attention, tu as 3 cœurs ! Réussis le sans faire d'erreur pour obtenir le badge ultime !
+                </p>
+                <button onclick="launchFinalExam()" class="bg-gradient-to-r from-cyber-pink to-cyber-purple hover:from-pink-500 hover:to-purple-600 text-white font-black py-3.5 px-8 rounded-2xl transition-all hover:scale-105 shadow-lg shadow-cyber-pink/20 text-sm">
+                    Lancer le Grand Défi <i class="fa-solid fa-shield-halved ml-2"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 3: PLAYING AREA CONTAINER -->
+        <section id="screenPlaying" class="hidden w-full max-w-4xl glass p-6 md:p-8 rounded-3xl border border-gray-800 shadow-2xl transition-all duration-300">
+            <!-- Header of Quiz/Game -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <button onclick="backToDashboard()" class="text-xs font-bold text-gray-400 hover:text-white bg-gray-950 px-3 py-1.5 rounded-lg border border-gray-800 transition-all">
+                        <i class="fa-solid fa-chevron-left mr-1"></i> Quitter
+                    </button>
+                    <div>
+                        <span id="gameCategory" class="text-[10px] text-brand-400 font-bold uppercase tracking-widest">Zone 1</span>
+                        <h4 id="gameTitle" class="text-sm font-bold text-white">La Boussole Perdue</h4>
+                    </div>
+                </div>
+                
+                <!-- Hearts & Timer Widget -->
+                <div class="flex items-center gap-4">
+                    <div id="livesContainer" class="flex gap-1 text-cyber-pink">
+                        <!-- Hearts populated dynamically -->
+                    </div>
+                    <div id="timerContainer" class="hidden bg-gray-950 px-3 py-1.5 rounded-xl border border-gray-800 text-xs font-bold">
+                        ⏱️ <span id="timerText" class="text-cyber-cyan">30s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-950 h-2 rounded-full mb-6 overflow-hidden border border-gray-800">
+                <div id="gameProgress" class="bg-gradient-to-r from-brand-500 to-cyber-cyan h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Dynamic Interactive Content Holder -->
+            <div id="interactiveCanvas" class="mb-8">
+                <!-- Staged Dynamically based on current level type -->
+            </div>
+
+            <!-- Multiple Choice Buttons -->
+            <div id="choicesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamically populated choices -->
+            </div>
+
+            <!-- Message box explaining Correct/Incorrect answer -->
+            <div id="explanationBox" class="hidden mt-6 p-4 rounded-xl border transition-all">
+                <div class="flex gap-3">
+                    <span id="explanationIcon" class="text-2xl"></span>
+                    <div>
+                        <h5 id="explanationTitle" class="font-bold text-sm"></h5>
+                        <p id="explanationText" class="text-xs mt-1 text-gray-300"></p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button id="nextBtn" class="bg-white text-black font-bold px-5 py-2 rounded-xl text-xs hover:bg-indigo-100 transition-all">
+                        Continuer <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 4: LEVEL COMPLETED SCREEN -->
+        <section id="screenLevelSuccess" class="hidden w-full max-w-lg glass p-8 rounded-3xl text-center border border-gray-800 shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-cyber-cyan/20 rounded-full blur-3xl animate-pulse"></div>
+            <span class="text-5xl block animate-bounce mb-4">🏆</span>
+            <span class="bg-cyber-cyan/10 text-cyber-cyan font-bold text-xs px-4 py-1.5 rounded-full border border-cyber-cyan/30 tracking-widest uppercase">Incroyable Maya !</span>
+            
+            <h3 class="text-3xl font-black font-display mt-4 mb-2 text-white">Zone Validée avec succès !</h3>
+            <p class="text-sm text-gray-400 max-w-sm mx-auto mb-6">
+                Tu viens de prouver que l'EDM n'a aucun secret pour toi. Regarde ce que tu as gagné :
+            </p>
+
+            <div class="bg-gray-900/50 p-6 rounded-2xl border border-gray-800 text-left mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xs text-gray-400">XP Obtenus :</span>
+                    <span class="text-xl font-bold text-cyber-yellow" id="successXP">+0 XP</span>
+                </div>
+                <div class="flex items-center gap-3 bg-gray-950 p-3 rounded-xl border border-gray-800">
+                    <span class="text-3xl" id="successBadgeEmoji">⭐</span>
+                    <div>
+                        <h5 class="text-xs font-bold text-white" id="successBadgeTitle">Inconnue</h5>
+                        <p class="text-[10px] text-gray-500" id="successBadgeDesc">Pour avoir complété la première épreuve.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="backToDashboard()" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-black py-3 rounded-xl transition-all">
+                Retour au Tableau de Bord <i class="fa-solid fa-circle-chevron-right ml-1"></i>
+            </button>
+        </section>
+
+        <!-- STEP 5: FINAL EXAM COMPLETED SCREEN -->
+        <section id="screenExamSuccess" class="hidden w-full max-w-lg glass p-8 rounded-3xl text-center border border-gray-800 shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-12 -left-12 w-36 h-36 bg-cyber-pink/20 rounded-full blur-3xl"></div>
+            <span class="text-6xl block animate-bounce mb-4">👑</span>
+            <span class="bg-cyber-pink/10 text-cyber-pink font-bold text-xs px-4 py-1.5 rounded-full border border-cyber-pink/30 tracking-widest uppercase">L'Étoile de l'EDM</span>
+            
+            <h3 class="text-3xl font-black font-display mt-4 mb-2 text-white">Félicitations Maya !</h3>
+            <p class="text-sm text-gray-400 max-w-sm mx-auto mb-6">
+                Tu as terminé le grand simulateur d'examen 2026 haut la main ! Tu as prouvé ta maîtrise sur toutes les notions de savoirs et de savoir-faire.
+            </p>
+
+            <div class="bg-gray-900/50 p-6 rounded-2xl border border-gray-800 text-left mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs text-gray-400">Score de Précision :</span>
+                    <span class="text-sm font-bold text-white" id="examScoreDetail">10/10</span>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xs text-gray-400">XP Gagnés :</span>
+                    <span class="text-lg font-bold text-cyber-cyan" id="examXPDetail">+250 XP</span>
+                </div>
+                <div class="flex items-center gap-3 bg-gray-950 p-3 rounded-xl border border-gray-800">
+                    <span class="text-3xl">🛡️</span>
+                    <div>
+                        <h5 class="text-xs font-bold text-white">Badge : Légende Ultime EDM</h5>
+                        <p class="text-[10px] text-gray-400">Maya a validé toutes les compétences avec distinction en 2026.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="backToDashboard()" class="w-1/2 bg-gray-900 hover:bg-gray-800 text-white font-bold py-3 rounded-xl text-xs transition-all border border-gray-800">
+                    Menu Principal
+                </button>
+                <button onclick="launchFinalExam()" class="w-1/2 bg-gradient-to-r from-cyber-pink to-cyber-purple text-white font-black py-3 rounded-xl text-xs transition-all">
+                    Recommencer
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass py-4 px-6 border-t border-gray-800 text-center text-xs text-gray-500 shrink-0">
+        Prêt pour l'examen de l'Étude du Milieu (EDM). Conçu avec ❤️ pour <span class="text-indigo-400 font-bold">Maya</span>.
+    </footer>
+
+    <!-- Game Engine / JavaScript -->
+    <script>
+        // Game State Database
+        let state = {
+            username: "Maya",
+            companion: "compass",
+            points: 0,
+            badges: {
+                compass: false,
+                document: false,
+                urban: false,
+                data: false,
+                exam: false
+            }
+        };
+
+        // Companion metadata
+        const companions = {
+            compass: { emoji: "🧭", name: "Boussoline" },
+            owl: { emoji: "🦉", name: "Athena" },
+            robot: { emoji: "🤖", name: "EDM-Bot" }
+        };
+
+        // Active levels and questions state
+        let currentZone = null;
+        let currentQuestionIdx = 0;
+        let selectedQuestions = [];
+        let score = 0;
+        let lives = 3;
+        let timer = null;
+        let timeLeft = 30;
+        let canAnswer = true;
+
+        // Custom badges setup
+        const badgesMetadata = {
+            compass: { title: "Exploratrice du Nord-Est", emoji: "🧭", desc: "Orientation parfaite de la boussole." },
+            document: { title: "Détective d'Élite", emoji: "🔍", desc: "Maîtrise absolue des sources historiques." },
+            urban: { title: "Urbaniste de l'Année", emoji: "🏙️", desc: "Savoir analyser les façades & gabarits." },
+            data: { title: "Analyste Suprême", emoji: "📊", desc: "Aucun graphique ou tableau ne lui résiste." },
+            exam: { title: "Légende de l'EDM", emoji: "🛡️", desc: "A réussi le grand examen de synthèse 2026 !" }
+        };
+
+        // Database of Questions covering the precise concepts of PDF 1 & PDF 2
+        const questionsDatabase = {
+            // Zone 1: L'orientation (PDF 1 - Pages 1-3)
+            zone1: [
+                {
+                    question: "Sur une boussole, quelle est la couleur habituelle de l'aiguille magnétisée qui indique la direction du Nord ?",
+                    choices: ["Rouge", "Bleue", "Blanche", "Verte"],
+                    correct: 0,
+                    rationale: "L'aiguille magnétisée d'une boussole indique par défaut la direction du Nord magnétique, généralement symbolisée par une pointe colorée en rouge.",
+                    interactiveType: "compass-graphic",
+                    heading: "La Boussole"
+                },
+                {
+                    question: "Quel point cardinal se situe exactement à l'opposé de la direction de l'Est (E) ?",
+                    choices: ["Le Nord (N)", "Le Sud (S)", "L'Ouest (O)", "Le Sud-Est (SE)"],
+                    correct: 2,
+                    rationale: "Sur la rose des vents, l'Est et l'Ouest (noté O en français, W en anglais) sont diamétralement opposés.",
+                    interactiveType: "direction-match",
+                    heading: "Points Cardinaux"
+                },
+                {
+                    question: "Comment s'appelle la direction située exactement au milieu du Nord et de l'Est ?",
+                    choices: ["Nord-Nord-Est (NNE)", "Nord-Est (NE)", "Est-Nord-Est (ENE)", "Sud-Est (SE)"],
+                    correct: 1,
+                    rationale: "C'est la direction Nord-Est (NE), qui est un point intermédiaire ou intercardinal, situé sur la bissectrice de l'angle formé par le Nord et l'Est.",
+                    interactiveType: "compass-graphic",
+                    heading: "Points Intercardinaux"
+                },
+                {
+                    question: "Si tu es face au Nord-Est (NE) et que tu fais un quart de tour complet (90°) vers la droite, vers quelle direction te diriges-tu désormais ?",
+                    choices: ["Sud-Est (SE)", "Est (E)", "Nord-Ouest (NO)", "Sud-Ouest (SO)"],
+                    correct: 0,
+                    rationale: "Un quart de tour (90°) vers la droite depuis le Nord-Est t'oriente directement vers le Sud-Est (NE + 90° = SE).",
+                    interactiveType: "direction-match",
+                    heading: "Orientation Spatiale"
+                },
+                {
+                    question: "Quelle direction est localisée par la bissectrice passant par l'angle formé par le Nord (N) et le Nord-Est (NE) ?",
+                    choices: ["Nord-Nord-Est (NNE)", "Est-Nord-Est (ENE)", "Nord-Ouest (NO)", "Est (E)"],
+                    correct: 0,
+                    rationale: "La direction entre le Nord et le Nord-Est s'appelle logiquement le Nord-Nord-Est (NNE).",
+                    interactiveType: "compass-graphic",
+                    heading: "Subdivisions"
+                }
+            ],
+
+            // Zone 2: Carte d'identité et critique de document (PDF 2 - Pages 1-3)
+            zone2: [
+                {
+                    question: "Un document historique est classé comme 'Trace du passé' si :",
+                    choices: [
+                        "Il a été créé par un historien après l'an 2000.",
+                        "Il a été créé à la même période que les faits qu'il relate.",
+                        "Il est conservé uniquement dans un ordinateur.",
+                        "Il a été écrit obligatoirement après 1950."
+                    ],
+                    correct: 1,
+                    rationale: "Une trace du passé est un témoin contemporain des faits (créé en même temps que les événements). C'est la base de la critique de document en EDM.",
+                    interactiveType: "document-box",
+                    heading: "Méthodologie"
+                },
+                {
+                    question: "Un livre d'histoire écrit par un chercheur de l'Université de Bruxelles en 2024 traitant du Moyen Âge est :",
+                    choices: [
+                        "Un travail postérieur",
+                        "Une trace du passé",
+                        "Un document inédit",
+                        "Un document archéologique"
+                    ],
+                    correct: 0,
+                    rationale: "Puisque le chercheur écrit longtemps après les événements et analyse les traces, il s'agit d'un travail postérieur (souvent après 1950).",
+                    interactiveType: "document-box",
+                    heading: "Trace vs Travail"
+                },
+                {
+                    question: "Quelles sont les 4 grandes questions (QUOI, QUI, OÙ, QUAND) indispensables pour dresser la 'carte d'identité' d'un document ?",
+                    choices: [
+                        "Qualité, Quantité, Quitter, Querelle",
+                        "Nature du doc, Auteur, Lieu de création, Date de création",
+                        "Titre, Nombre de pages, Éditeur, Prix d'achat",
+                        "Format, Couleur, Poids, Matériau de couverture"
+                    ],
+                    correct: 1,
+                    rationale: "Pour identifier un document, l'historien cherche sa nature (QUOI), son auteur (QUI), son lieu (OÙ) et sa date (QUAND).",
+                    interactiveType: "document-box",
+                    heading: "Carte d'Identité"
+                },
+                {
+                    question: "Comment qualifie-t-on un document comme une émission de télévision moderne ou un reportage vidéo sur l'histoire d'une ville ?",
+                    choices: [
+                        "Un document écrit",
+                        "Un document matériel",
+                        "Un document audiovisuel",
+                        "Un document schématique"
+                    ],
+                    correct: 2,
+                    rationale: "Un document qui combine sons et images animées (télévision, vidéo de musée) est par définition un document audiovisuel.",
+                    interactiveType: "document-box",
+                    heading: "Nature des Documents"
+                }
+            ],
+
+            // Zone 3: Morphologie urbaine, paysages et maisons (PDF 2)
+            zone3: [
+                {
+                    question: "Comment appelle-t-on les habitations typiques de la deuxième moitié du XXe siècle qui disposent d'un garage au rez-de-chaussée et de pièces de vie au premier étage ?",
+                    choices: [
+                        "Maisons néoclassiques",
+                        "Maisons 'bel-étage'",
+                        "Appartements bourgeois",
+                        "Maisons rurales"
+                    ],
+                    correct: 1,
+                    rationale: "Les maisons dites 'bel-étage' disposent d'un accès garage au niveau de la rue et l'étage de vie surélevé, très typiques de l'urbanisation moderne en périphérie.",
+                    interactiveType: "street-view",
+                    heading: "Types de Maisons"
+                },
+                {
+                    question: "Qu'est-ce qu'un 'Gabarit Fermé' en morphologie urbaine ?",
+                    choices: [
+                        "La largeur de la voirie est supérieure à la hauteur des bâtiments.",
+                        "La largeur de la voirie est inférieure à la hauteur des bâtiments.",
+                        "La rue n'a aucune issue et se termine par un mur.",
+                        "Les maisons sont espacées par de grands jardins publics."
+                    ],
+                    correct: 1,
+                    rationale: "Un gabarit est dit fermé lorsque la rue est étroite par rapport à la hauteur des immeubles de part et d'autre, donnant une impression de confinement.",
+                    interactiveType: "street-view",
+                    heading: "Gabarit Urbain"
+                },
+                {
+                    question: "Les maisons néoclassiques du XIXe siècle se caractérisent souvent par :",
+                    choices: [
+                        "Des façades uniformes (brique/enduit), de grandes fenêtres et pas de garage d'origine.",
+                        "Un garage intégré pour deux voitures au sous-sol.",
+                        "Un grand jardin situé devant la maison.",
+                        "Des chalets en bois rustiques."
+                    ],
+                    correct: 0,
+                    rationale: "Ces bâtisses bourgeoisess sont alignées le long des voiries, sans garage d'origine puisque conçues avant la démocratisation de l'automobile.",
+                    interactiveType: "street-view",
+                    heading: "Maisons Néoclassiques"
+                },
+                {
+                    question: "Si la largeur d'une rue est nettement plus grande que la hauteur des immeubles qui la bordent, on dit que le gabarit est :",
+                    choices: [
+                        "Fermé",
+                        "Identique",
+                        "Aéré",
+                        "Saturé"
+                    ],
+                    correct: 2,
+                    rationale: "Un espace de voirie plus large que la hauteur du bâti est qualifié d'aéré (on y respire et le soleil pénètre mieux).",
+                    interactiveType: "street-view",
+                    heading: "Gabarit Urbain"
+                }
+            ],
+
+            // Zone 4: Analyse statistique et données (PDF 1)
+            zone4: [
+                {
+                    question: "D'après les statistiques de l'usage du sol en Belgique, quelle catégorie territoriale parmi les suivantes occupe généralement la plus grande superficie ?",
+                    choices: [
+                        "Forêts et autres terrains boisés",
+                        "Zones humides",
+                        "Landes, fagnes, marais",
+                        "La Mer du Nord"
+                    ],
+                    correct: 0,
+                    rationale: "Les forêts et territoires boisés représentent une portion massive de l'utilisation du sol comparée aux zones humides ou marais très limités.",
+                    interactiveType: "data-chart",
+                    heading: "Usage du sol"
+                },
+                {
+                    question: "Si la population mondiale est passée d'environ 2 milliards en 1940 à plus de 6 milliards en 2000, par combien a-t-elle été multipliée ?",
+                    choices: [
+                        "Par 2",
+                        "Par 3",
+                        "Par 5",
+                        "Par 10"
+                    ],
+                    correct: 1,
+                    rationale: "6 milliards divisés par 2 milliards donne une multiplication par 3 en l'espace de 60 ans.",
+                    interactiveType: "data-chart",
+                    heading: "Démographie"
+                },
+                {
+                    question: "Pourquoi est-il crucial de comparer les tableaux statistiques de différentes années en Étude du Milieu (EDM) ?",
+                    choices: [
+                        "Pour observer et mesurer l'évolution des territoires et des sociétés au cours du temps.",
+                        "Pour colorier les graphiques.",
+                        "Pour apprendre par cœur des listes de chiffres.",
+                        "Pour estimer le prix du mètre carré de terrain."
+                    ],
+                    correct: 0,
+                    rationale: "L'analyse évolutive permet de comprendre les grandes transformations humaines, urbaines et environnementales.",
+                    interactiveType: "data-chart",
+                    heading: "Methode Scientifique"
+                }
+            ]
+        };
+
+        // Select companion function
+        function selectCompanion(compKey) {
+            state.companion = compKey;
+            document.querySelectorAll('.companion-btn').forEach(btn => {
+                btn.classList.remove('border-brand-500', 'bg-brand-500/10');
+                btn.classList.add('border-gray-800', 'bg-gray-950');
+            });
+            const activeBtn = document.getElementById('comp' + compKey.charAt(0).toUpperCase() + compKey.slice(1));
+            activeBtn.classList.remove('border-gray-800', 'bg-gray-950');
+            activeBtn.classList.add('border-brand-500', 'bg-brand-500/10');
+            playSound('click');
+        }
+
+        // Start adventure
+        function startAdventure() {
+            const inputVal = document.getElementById('usernameInput').value.trim();
+            if (inputVal) {
+                state.username = inputVal;
+            }
+            
+            // Sync with dashboard
+            document.getElementById('dashUsername').innerText = state.username;
+            document.getElementById('navUsername').innerText = state.username + " 🚀";
+            
+            const selectedComp = companions[state.companion];
+            document.getElementById('companionAvatar').innerText = selectedComp.emoji;
+            document.getElementById('dashCompanion').innerText = selectedComp.name;
+
+            // Transition screens
+            document.getElementById('screenWelcome').classList.add('hidden');
+            document.getElementById('screenDashboard').classList.remove('hidden');
+            
+            playSound('success');
+        }
+
+        // Return back to dashboard
+        function backToDashboard() {
+            clearInterval(timer);
+            document.getElementById('screenPlaying').classList.add('hidden');
+            document.getElementById('screenLevelSuccess').classList.add('hidden');
+            document.getElementById('screenExamSuccess').classList.add('hidden');
+            document.getElementById('screenDashboard').classList.remove('hidden');
+            playSound('click');
+        }
+
+        // Launch normal level zone
+        function launchZone(zoneId) {
+            playSound('click');
+            currentZone = `zone${zoneId}`;
+            currentQuestionIdx = 0;
+            selectedQuestions = [...questionsDatabase[currentZone]];
+            score = 0;
+            lives = 3; // unlimited or relaxed for learning
+            
+            document.getElementById('gameCategory').innerText = `Zone ${zoneId}`;
+            document.getElementById('gameTitle').innerText = getZoneTitle(zoneId);
+            
+            // Reset visual cues
+            document.getElementById('timerContainer').classList.add('hidden');
+            document.getElementById('livesContainer').innerHTML = `<span class="text-xs text-brand-400 font-bold">Zone d'entraînement • Progression sans stress</span>`;
+            
+            document.getElementById('screenDashboard').classList.add('hidden');
+            document.getElementById('screenPlaying').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        // Launch synthetic complete final exam with randomized questions and timer!
+        function launchFinalExam() {
+            playSound('click');
+            currentZone = 'exam';
+            currentQuestionIdx = 0;
+            
+            // Merge all questions and shuffle
+            let allQs = [
+                ...questionsDatabase.zone1,
+                ...questionsDatabase.zone2,
+                ...questionsDatabase.zone3,
+                ...questionsDatabase.zone4
+            ];
+            
+            // Shuffle algorithm
+            selectedQuestions = allQs.sort(() => 0.5 - Math.random()).slice(0, 8); // 8 select questions for an intensive exam
+            
+            score = 0;
+            lives = 3; // 3 Hearts Survival Mode
+            
+            document.getElementById('gameCategory').innerText = `DÉFI ULTIME`;
+            document.getElementById('gameTitle').innerText = "Simulateur d'Examen EDM 2026";
+            
+            // Set up survival hearts
+            updateLivesUI();
+            
+            // Set up and start Timer
+            document.getElementById('timerContainer').classList.remove('hidden');
+            startTimer();
+            
+            document.getElementById('screenDashboard').classList.add('hidden');
+            document.getElementById('screenPlaying').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function getZoneTitle(zoneId) {
+            switch(zoneId) {
+                case 1: return "La Boussole Perdue";
+                case 2: return "Détective d'Écrits et d'Images";
+                case 3: return "L'Architecte des Paysages Urbains";
+                case 4: return "La Décrypteuse de Chiffres";
+            }
+        }
+
+        function updateLivesUI() {
+            const container = document.getElementById('livesContainer');
+            container.innerHTML = "";
+            for (let i = 0; i < 3; i++) {
+                if (i < lives) {
+                    container.innerHTML += `<i class="fa-solid fa-heart text-cyber-pink text-lg animate-pulse"></i>`;
+                } else {
+                    container.innerHTML += `<i class="fa-regular fa-heart text-gray-700 text-lg"></i>`;
+                }
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 25; // 25 seconds per question
+            const timerText = document.getElementById('timerText');
+            timerText.innerText = `${timeLeft}s`;
+            timerText.className = "text-cyber-cyan";
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerText.innerText = `${timeLeft}s`;
+                
+                if (timeLeft <= 5) {
+                    timerText.className = "text-cyber-pink animate-ping";
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            if (!canAnswer) return;
+            canAnswer = false;
+            playSound('error');
+            
+            if (currentZone === 'exam') {
+                lives--;
+                updateLivesUI();
+            }
+            
+            const currentQ = selectedQuestions[currentQuestionIdx];
+            
+            // Highlight the correct option
+            showExplanation(false, `Le temps est écoulé ! ${currentQ.rationale}`);
+            
+            if (lives <= 0) {
+                setTimeout(() => {
+                    alertModal("Oups, plus de cœurs ! Recommence le défi pour valider tes connaissances.");
+                    backToDashboard();
+                }, 2000);
+            }
+        }
+
+        // Load specific question to view
+        function loadQuestion() {
+            canAnswer = true;
+            document.getElementById('explanationBox').classList.add('hidden');
+            
+            const currentQ = selectedQuestions[currentQuestionIdx];
+            
+            // Update progress bar
+            const percent = (currentQuestionIdx / selectedQuestions.length) * 100;
+            document.getElementById('gameProgress').style.width = `${percent}%`;
+            
+            // Render interactive graphics/simulations depending on type
+            renderInteractiveGraphic(currentQ);
+            
+            // Populate choices
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = "";
+            
+            currentQ.choices.forEach((choice, index) => {
+                choicesContainer.innerHTML += `
+                    <button onclick="submitAnswer(${index})" class="choice-btn w-full text-left bg-gray-900/60 hover:bg-indigo-950/40 p-4 rounded-xl border border-gray-800 hover:border-indigo-500/50 transition-all font-semibold text-sm flex justify-between items-center group">
+                        <span>${choice}</span>
+                        <span class="w-6 h-6 rounded-full bg-gray-950 flex items-center justify-center text-[10px] text-gray-500 border border-gray-800 group-hover:border-indigo-500/50 group-hover:text-white transition-all">${index + 1}</span>
+                    </button>
+                `;
+            });
+            
+            if (currentZone === 'exam') {
+                startTimer();
+            }
+        }
+
+        // Render cool custom SVG drawings instead of image URLs!
+        function renderInteractiveGraphic(q) {
+            const canvas = document.getElementById('interactiveCanvas');
+            canvas.className = "mb-6 bg-gray-950/80 p-6 rounded-2xl border border-gray-800 flex flex-col items-center justify-center min-h-[220px]";
+            
+            let graphicHTML = `<h4 class="text-cyber-cyan text-xs font-bold uppercase tracking-widest mb-3">${q.heading}</h4>`;
+            
+            if (q.interactiveType === 'compass-graphic') {
+                // Interactive SVG Compass
+                graphicHTML += `
+                    <div class="relative w-44 h-44 flex items-center justify-center bg-gray-900 rounded-full border-4 border-gray-800 shadow-inner">
+                        <svg class="w-full h-full transform -rotate-45" viewBox="0 0 100 100">
+                            <!-- Background rose lines -->
+                            <line x1="50" y1="10" x2="50" y2="90" stroke="#1f2937" stroke-width="2" />
+                            <line x1="10" y1="50" x2="90" y2="50" stroke="#1f2937" stroke-width="2" />
+                            <!-- Needle -->
+                            <polygon points="50,15 45,50 55,50" fill="#ff007f" />
+                            <polygon points="50,85 45,50 55,50" fill="#4f46e5" />
+                            <circle cx="50" cy="50" r="4" fill="#00f0ff" />
+                        </svg>
+                        <span class="absolute top-2 font-display font-black text-white text-sm">N</span>
+                        <span class="absolute bottom-2 font-display font-black text-white text-sm">S</span>
+                        <span class="absolute right-3 font-display font-black text-white text-sm">E</span>
+                        <span class="absolute left-3 font-display font-black text-white text-sm">O</span>
+                        
+                        <!-- Intercardinals -->
+                        <span class="absolute top-6 right-6 font-semibold text-gray-500 text-[10px]">NE</span>
+                        <span class="absolute bottom-6 right-6 font-semibold text-gray-500 text-[10px]">SE</span>
+                        <span class="absolute bottom-6 left-6 font-semibold text-gray-500 text-[10px]">SO</span>
+                        <span class="absolute top-6 left-6 font-semibold text-gray-500 text-[10px]">NO</span>
+                    </div>
+                `;
+            } else if (q.interactiveType === 'direction-match') {
+                // Direction matching mini graphics
+                graphicHTML += `
+                    <div class="flex justify-around items-center w-full gap-4">
+                        <div class="text-center p-4 bg-gray-900 rounded-xl border border-gray-800 w-24">
+                            <span class="text-[10px] text-gray-500 block">DÉPART</span>
+                            <span class="text-xl font-bold text-white">Nord (N)</span>
+                        </div>
+                        <div class="text-3xl text-brand-500 animate-pulse">➡️</div>
+                        <div class="text-center p-4 bg-gray-900 rounded-xl border border-gray-800 w-28">
+                            <span class="text-[10px] text-gray-500 block">DESTINATION</span>
+                            <span class="text-xl font-bold text-cyber-cyan">?</span>
+                        </div>
+                    </div>
+                `;
+            } else if (q.interactiveType === 'document-box') {
+                // Interactive historical document mock
+                graphicHTML += `
+                    <div class="w-full max-w-md bg-amber-50/10 p-5 rounded-xl border border-amber-500/20 shadow-inner relative">
+                        <div class="absolute top-2 right-2 text-xs opacity-60">📜 Document d'Étude</div>
+                        <p class="italic text-xs text-amber-200/90 leading-relaxed font-serif">
+                            « Mon cher cousin, nous sommes arrivés devant la citadelle de Namur hier soir. Les fortifications sont impressionnantes, construites en brique rouge avec d'étroits passages... »
+                        </p>
+                        <div class="mt-3 pt-3 border-t border-gray-800 flex justify-between items-center text-[10px] text-gray-400">
+                            <span>✍️ Auteur: Jean-Luc P. (Soldat)</span>
+                            <span>📅 Date: 14 Octobre 1914</span>
+                        </div>
+                    </div>
+                `;
+            } else if (q.interactiveType === 'street-view') {
+                // SVG Street and Gabarit simulation
+                graphicHTML += `
+                    <div class="w-full max-w-sm flex flex-col items-center">
+                        <div class="flex items-end justify-between w-full h-24 border-b-2 border-gray-700 px-4">
+                            <!-- Left Building -->
+                            <div class="w-16 h-20 bg-indigo-950 border border-indigo-500/50 rounded-t flex flex-col justify-around p-1">
+                                <div class="w-full h-3 bg-indigo-500/20"></div>
+                                <div class="w-full h-3 bg-indigo-500/20"></div>
+                            </div>
+                            <!-- Road Width spacer -->
+                            <div class="flex-grow flex flex-col items-center justify-center">
+                                <span class="text-[10px] text-brand-400 font-bold mb-1">Voirie Étroite</span>
+                                <div class="w-full h-0.5 border-t border-dashed border-cyber-cyan"></div>
+                            </div>
+                            <!-- Right Building -->
+                            <div class="w-16 h-20 bg-indigo-950 border border-indigo-500/50 rounded-t flex flex-col justify-around p-1">
+                                <div class="w-full h-3 bg-indigo-500/20"></div>
+                                <div class="w-full h-3 bg-indigo-500/20"></div>
+                            </div>
+                        </div>
+                        <div class="text-[10px] text-gray-500 mt-2">Morphologie : Rue Médiévale Typique de Wallonie</div>
+                    </div>
+                `;
+            } else if (q.interactiveType === 'data-chart') {
+                // Interactive population chart mock
+                graphicHTML += `
+                    <div class="w-full max-w-xs flex flex-col items-stretch bg-gray-900/60 p-4 rounded-xl border border-gray-800">
+                        <div class="flex justify-between items-end h-24 gap-3">
+                            <div class="flex flex-col items-center flex-1">
+                                <span class="text-[9px] text-gray-400">1940</span>
+                                <div class="w-full bg-brand-500 rounded-t" style="height: 33%"></div>
+                                <span class="text-[9px] text-brand-300 font-bold">2M</span>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <span class="text-[9px] text-gray-400">1970</span>
+                                <div class="w-full bg-cyber-purple rounded-t" style="height: 66%"></div>
+                                <span class="text-[9px] text-cyber-purple font-bold">4M</span>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <span class="text-[9px] text-gray-400">2000</span>
+                                <div class="w-full bg-cyber-pink rounded-t animate-bounce" style="height: 100%"></div>
+                                <span class="text-[9px] text-cyber-pink font-bold">6M+</span>
+                            </div>
+                        </div>
+                        <div class="text-[9px] text-center text-gray-500 mt-2 border-t border-gray-800 pt-2">Graphique: Évolution de la Population</div>
+                    </div>
+                `;
+            }
+            
+            // Standard question text below graphic
+            graphicHTML += `
+                <p class="text-sm md:text-base font-bold text-center text-white mt-4 max-w-xl leading-relaxed">
+                    ${q.question}
+                </p>
+            `;
+            
+            canvas.innerHTML = graphicHTML;
+        }
+
+        // Submitting answer logic
+        function submitAnswer(idx) {
+            if (!canAnswer) return;
+            canAnswer = false;
+            clearInterval(timer);
+            
+            const currentQ = selectedQuestions[currentQuestionIdx];
+            const isCorrect = (idx === currentQ.correct);
+            
+            const choiceButtons = document.querySelectorAll('.choice-btn');
+            
+            // Style chosen and correct answers
+            choiceButtons.forEach((btn, index) => {
+                btn.onclick = null; // disable clicks
+                if (index === currentQ.correct) {
+                    btn.classList.remove('bg-gray-900/60', 'border-gray-800');
+                    btn.classList.add('bg-green-500/20', 'border-green-400', 'text-green-300');
+                    btn.innerHTML += ` <i class="fa-solid fa-circle-check text-green-400"></i>`;
+                } else if (index === idx) {
+                    btn.classList.remove('bg-gray-900/60', 'border-gray-800');
+                    btn.classList.add('bg-red-500/20', 'border-red-400', 'text-red-300');
+                    btn.innerHTML += ` <i class="fa-solid fa-circle-xmark text-red-400"></i>`;
+                }
+            });
+            
+            if (isCorrect) {
+                playSound('success');
+                score += (currentZone === 'exam') ? 30 : 20; // More points during exam
+            } else {
+                playSound('error');
+                if (currentZone === 'exam') {
+                    lives--;
+                    updateLivesUI();
+                }
+            }
+            
+            // Show explanation box
+            showExplanation(isCorrect, currentQ.rationale);
+            
+            if (lives <= 0) {
+                setTimeout(() => {
+                    alertModal("Oups, Maya ! Tu as perdu tous tes cœurs. Retourne t'entraîner sur les modules spécifiques avant d'affronter l'examen !");
+                    backToDashboard();
+                }, 3000);
+            }
+        }
+
+        // Explanation Box Rendering
+        function showExplanation(isCorrect, rationaleText) {
+            const expBox = document.getElementById('explanationBox');
+            const expIcon = document.getElementById('explanationIcon');
+            const expTitle = document.getElementById('explanationTitle');
+            const expText = document.getElementById('explanationText');
+            
+            expBox.classList.remove('hidden', 'bg-green-950/20', 'border-green-500/30', 'bg-red-950/20', 'border-red-500/30');
+            
+            if (isCorrect) {
+                expBox.classList.add('bg-green-950/20', 'border-green-500/30');
+                expIcon.innerText = "⭐";
+                expTitle.innerText = "Excellent travail Maya !";
+                expTitle.className = "font-bold text-sm text-green-400";
+            } else {
+                expBox.classList.add('bg-red-950/20', 'border-red-500/30');
+                expIcon.innerText = "💡";
+                expTitle.innerText = "Bonne tentative ! Retiens ceci :";
+                expTitle.className = "font-bold text-sm text-red-400";
+            }
+            
+            expText.innerText = rationaleText;
+            
+            // Setup Next Button
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.onclick = () => {
+                currentQuestionIdx++;
+                if (currentQuestionIdx < selectedQuestions.length) {
+                    loadQuestion();
+                } else {
+                    finishQuiz();
+                }
+            };
+        }
+
+        // Finish current level or entire exam
+        function finishQuiz() {
+            playSound('victory');
+            document.getElementById('screenPlaying').classList.add('hidden');
+            
+            // Sync overall profile points
+            state.points += score;
+            document.getElementById('globalPoints').innerText = `${state.points} XP`;
+            document.getElementById('scoreText').innerText = `${state.points} XP`;
+            
+            if (currentZone === 'exam') {
+                // Finished the complete exam
+                document.getElementById('examScoreDetail').innerText = `${score / 30}/8 questions correctes`;
+                document.getElementById('examXPDetail').innerText = `+${score} XP`;
+                
+                // Unlock final badge
+                state.badges.exam = true;
+                renderBadges();
+                
+                document.getElementById('screenExamSuccess').classList.remove('hidden');
+            } else {
+                // Finished a single training zone
+                document.getElementById('successXP').innerText = `+${score} XP`;
+                
+                // Grant specific badge
+                let badgeKey = "";
+                if (currentZone === 'zone1') badgeKey = 'compass';
+                else if (currentZone === 'zone2') badgeKey = 'document';
+                else if (currentZone === 'zone3') badgeKey = 'urban';
+                else if (currentZone === 'zone4') badgeKey = 'data';
+                
+                state.badges[badgeKey] = true;
+                const metadata = badgesMetadata[badgeKey];
+                
+                document.getElementById('successBadgeEmoji').innerText = metadata.emoji;
+                document.getElementById('successBadgeTitle').innerText = metadata.title;
+                document.getElementById('successBadgeDesc').innerText = metadata.desc;
+                
+                renderBadges();
+                document.getElementById('screenLevelSuccess').classList.remove('hidden');
+            }
+        }
+
+        // Render earned badges to layout
+        function renderBadges() {
+            const container = document.getElementById('badgeContainer');
+            container.innerHTML = "";
+            
+            let unlockedAny = false;
+            
+            for (let key in state.badges) {
+                if (state.badges[key]) {
+                    unlockedAny = true;
+                    const meta = badgesMetadata[key];
+                    container.innerHTML += `
+                        <span title="${meta.title} : ${meta.desc}" class="cursor-help text-xl transform hover:scale-125 transition-all">
+                            ${meta.emoji}
+                        </span>
+                    `;
+                }
+            }
+            
+            if (!unlockedAny) {
+                container.innerHTML = `
+                    <span class="text-gray-600 text-xs font-semibold uppercase opacity-55">Aucun badge</span>
+                `;
+            }
+        }
+
+        // Custom clean alert modal alternative to prevent iframe crash
+        function alertModal(message) {
+            // Programmatically spawn a beautiful modern popup/modal
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 flex items-center justify-center bg-black/80 z-50 p-4 transition-all";
+            modal.innerHTML = `
+                <div class="glass max-w-md w-full p-6 rounded-2xl border border-gray-800 text-center animate-bounce">
+                    <span class="text-4xl block mb-3">📢 Info Mission</span>
+                    <p class="text-sm text-gray-200 font-semibold mb-6 leading-relaxed">${message}</p>
+                    <button id="closeAlertBtn" class="bg-white text-black font-black px-6 py-2.5 rounded-xl text-xs hover:bg-gray-200 transition-all">
+                        D'accord !
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('closeAlertBtn').onclick = () => {
+                playSound('click');
+                modal.remove();
+            };
+        }
+
+        // Initialize badges on boot
+        window.onload = function() {
+            renderBadges();
+        }
+    </script>
+</body>
+</html>
